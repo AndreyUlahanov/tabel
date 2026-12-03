@@ -1,475 +1,460 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Табель — отметка по QR-коду</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Табель</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#0f172a}
-header{background:#0f172a;color:#fff;padding:14px 16px;font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-header .sub{font-size:11px;font-weight:400;color:#94a3b8;display:block}
-nav{display:flex;background:#1e293b;position:sticky;top:0;z-index:5}
-.tab{flex:1;padding:12px 4px;background:none;border:0;color:#94a3b8;font-size:15px;font-weight:600;cursor:pointer}
-.tab.active{color:#fff;border-bottom:3px solid #38bdf8}
-section{display:none;padding:12px;max-width:760px;margin:0 auto}
-section.active{display:block}
+header{background:#0f172a;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+header h1{font-size:18px;margin:0;font-weight:600}
+nav{display:flex;overflow-x:auto;background:#1e293b;position:sticky;top:49px;z-index:9}
+nav button{flex:1;min-width:88px;padding:11px 6px;background:none;border:0;color:#94a3b8;font-size:14px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-color:#38bdf8}
+main{padding:12px;max-width:900px;margin:0 auto;padding-bottom:70px}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-h2{margin:0 0 10px;font-size:16px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.filters label{display:flex;flex-direction:column;font-size:12px;color:#64748b;gap:4px;flex:1;min-width:120px}
-input,select{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;width:100%}
-.row input,.row select{flex:1;min-width:0;width:auto}
-.btn{padding:10px 14px;border:0;border-radius:8px;background:#e2e8f0;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
-.btn.primary{background:#2563eb;color:#fff}
-.btn:active{opacity:.85}
-.btn.danger{background:#fee2e2;color:#b91c1c;padding:8px 10px}
-.btn.ghost{background:transparent;border:1px solid #cbd5e1}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
-th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-td .cd{font-family:monospace;color:#64748b;font-size:12px}
-.empty{color:#94a3b8;font-size:14px;padding:8px 0}
-video{width:100%;border-radius:10px;background:#000;max-height:360px;object-fit:cover;display:none}
-video.on{display:block}
-#scanStatus{font-size:13px;color:#64748b;margin:8px 0;min-height:18px}
-.or{margin:12px 0 4px;font-size:13px;color:#94a3b8;text-align:center}
-.staff-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e2e8f0}
-.staff-item:last-child{border-bottom:0}
-.staff-item .info{flex:1;min-width:0}
-.staff-item .nm{font-weight:600}
-.staff-item .cd{font-size:12px;color:#64748b;font-family:monospace}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.modal.hidden{display:none}
-.modal-box{background:#fff;border-radius:14px;padding:18px;text-align:center;max-width:340px;width:100%;max-height:90vh;overflow:auto}
-#qrBox{display:flex;justify-content:center;margin:12px 0;min-height:60px}
-#qrBox img,#qrBox canvas,#qrBox table{border:6px solid #fff;outline:1px solid #e2e8f0}
-.codetext{font-family:monospace;font-size:19px;letter-spacing:2px;font-weight:700;margin:6px 0 4px}
-#qrNote{font-size:13px;color:#b45309;margin-bottom:8px}
-.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:92%;font-size:14px;text-align:center}
-#toast.show{opacity:1}
-#btnInstall{display:none}
-@media print{
- body>*:not(#qrModal){display:none!important}
- .modal{position:static;background:none;padding:0}
- .modal-actions{display:none}
-}
+h2{font-size:16px;margin:0 0 10px}
+button.b{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer}
+button.b2{background:#e2e8f0;color:#0f172a;border:0;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
+button.red{background:#dc2626;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer}
+input,select{padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff;max-width:100%}
+video{width:100%;border-radius:12px;background:#000;min-height:180px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:7px 4px;text-align:left;white-space:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;white-space:normal}
+.tag.ok{background:#dcfce7;color:#166534}
+.tag.late{background:#fef3c7;color:#92400e}
+.tag.over{background:#dbeafe;color:#1e40af}
+.tag.edit{background:#e0e7ff;color:#3730a3}
+.tag.lv{background:#ede9fe;color:#5b21b6}
+code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:13px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;transition:.3s;max-width:90%;z-index:99;pointer-events:none}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .box{background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+p.hint{color:#64748b;font-size:13px}
+@media print{body *{visibility:hidden}.printzone,.printzone *{visibility:visible}.printzone{position:fixed;inset:0;text-align:center;padding-top:40px}}
 </style>
 </head>
 <body>
-<header>
- <div>📋 Табель<span class="sub">учёт по QR-коду</span></div>
- <button id="btnInstall" class="btn primary">⬇ Установить</button>
-</header>
+<header><h1>&#128203; Табель</h1><button class="b2" id="instBtn" hidden>&#11015; Установить</button></header>
 <nav>
- <button class="tab active" data-tab="scan">Отметка</button>
- <button class="tab" data-tab="journal">Журнал</button>
- <button class="tab" data-tab="staff">Сотрудники</button>
+<button data-t="mark" class="on">Отметка</button><button data-t="log">Журнал</button><button data-t="emp">Сотрудники</button><button data-t="set">Настройки</button><button data-t="backup">Копия</button>
 </nav>
+<main>
 
-<section id="tab-scan" class="active">
+<section id="t-mark">
  <div class="card">
-  <h2>Отметка по QR-коду</h2>
-  <video id="video" playsinline muted></video>
-  <div id="scanStatus">Камера выключена</div>
-  <div class="row" style="margin-top:0">
-   <button id="btnCam" class="btn primary">📷 Включить камеру</button>
-  </div>
-  <div class="or">— или введите код вручную —</div>
-  <div class="row" style="margin-top:0">
-   <input id="codeInput" placeholder="EMP-XXXXXX" autocomplete="off" autocapitalize="characters">
-   <button id="btnManual" class="btn">Отметить</button>
-  </div>
+  <h2>Отметить по QR-коду</h2>
+  <video id="v" autoplay muted playsinline></video>
+  <canvas id="cv" hidden></canvas>
+  <p id="camState" class="hint">Камера выключена</p>
+  <div class="row"><button class="b" id="camBtn">&#128247; Включить камеру</button></div>
  </div>
  <div class="card">
-  <h2>Отметки за сегодня</h2>
-  <div id="todayWrap"></div>
+  <h2>— или введите код вручную —</h2>
+  <div class="row"><input id="mCode" placeholder="EMP-XXXXXX" style="flex:1;min-width:150px" autocapitalize="characters"><button class="b" id="mBtn">Отметить</button></div>
  </div>
+ <div class="card"><h2>Отметки за сегодня</h2><div id="today"></div></div>
 </section>
 
-<section id="tab-journal">
+<section id="t-log" hidden>
  <div class="card">
   <h2>Журнал отметок</h2>
-  <div class="filters">
-   <label>С даты <input type="date" id="fromDate"></label>
-   <label>По дату <input type="date" id="toDate"></label>
-   <label>Сотрудник <select id="empFilter"></select></label>
-   <button id="btnShow" class="btn">Показать</button>
+  <div class="row" style="margin-bottom:8px">
+   <label>С <input type="date" id="fFrom"></label>
+   <label>По <input type="date" id="fTo"></label>
+   <select id="fEmp"><option value="">—Все сотрудники</option></select>
+   <button class="b2" id="showBtn">Показать</button>
   </div>
   <div class="row">
-   <button id="btnXlsx" class="btn primary">⬇ Экспорт Excel (.xlsx)</button>
-   <button id="btnCsv" class="btn">⬇ CSV</button>
+   <button class="b2" id="expX">&#11015; Экспорт Excel (.xlsx)</button>
+   <button class="b2" id="expC">&#11015; CSV</button>
+   <button class="b2" id="addLv">+ Отпуск / Больничный</button>
   </div>
-  <div id="journalWrap"></div>
+ </div>
+ <div class="card" id="sumCard">
+  <h2>Сводка за период</h2>
+  <div id="sumBody"></div>
+  <div class="row" style="margin-top:10px"><button class="b2" id="expS">&#11015; Сводка в Excel</button></div>
+ </div>
+ <div class="card"><div id="logBody"></div></div>
+</section>
+
+<section id="t-emp" hidden>
+ <div class="card"><div class="row"><h2 style="flex:1;margin:0">Сотрудники</h2><button class="b" id="addE">+ Добавить</button></div></div>
+ <div class="card" id="empBody"></div>
+</section>
+
+<section id="t-set" hidden>
+ <div class="card"><h2>Рабочий день</h2>
+  <div class="row">
+   <label>Начало <input type="time" id="sStart"></label>
+   <label>Конец <input type="time" id="sEnd"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <label>Обед с <input type="time" id="sL1"></label>
+   <label>до <input type="time" id="sL2"></label>
+  </div>
+ </div>
+ <div class="card"><h2>Правила</h2>
+  <div class="row">
+   <label>Допуск опоздания, мин <input type="number" id="sGrace" min="0" style="width:80px"></label>
+   <label>Мин. смена до ухода, мин <input type="number" id="sMin" min="0" style="width:80px"></label>
+  </div>
+  <p class="hint">Допуск: опоздание считается только если приход позже начала дня + допуск. Мин. смена: повторный скан раньше этого срока после прихода игнорируется (защита от двойного скана).</p>
+  <div class="row" style="margin-top:10px"><button class="b" id="saveSet">Сохранить</button></div>
  </div>
 </section>
 
-<section id="tab-staff">
- <div class="card">
-  <h2>Сотрудники</h2>
-  <div class="row" style="margin-top:0">
-   <input id="empName" placeholder="Имя и фамилия" autocomplete="off">
-   <input id="empPos" placeholder="Должность (необязательно)" autocomplete="off">
-   <button id="btnAdd" class="btn primary">＋ Добавить</button>
+<section id="t-backup" hidden>
+ <div class="card"><h2>Резервная копия</h2>
+  <p class="hint">Файл копии содержит сотрудников, журнал и настройки. Храните его на Диске или отправьте себе на почту — так журнал не пропадёт при очистке браузера или смене планшета.</p>
+  <div class="row">
+   <button class="b" id="bkDown">&#11015; Сохранить копию</button>
+   <button class="b2" id="bkUp">&#11014; Восстановить</button>
   </div>
-  <div id="staffList"></div>
-  <p class="empty" style="margin-top:10px">Нажмите «QR» — откроется карточка с кодом для печати на бейдж.</p>
+  <input type="file" id="bkFile" accept=".json" hidden>
  </div>
 </section>
 
-<div id="qrModal" class="modal hidden">
- <div class="modal-box">
-  <div id="qrTitle" style="font-weight:700;font-size:16px"></div>
-  <div id="qrBox"></div>
-  <div class="codetext" id="qrCodeText"></div>
-  <div id="qrNote"></div>
-  <div class="modal-actions">
-   <button id="btnPrint" class="btn">🖨 Печать / сохранить PDF</button>
-   <button id="btnCloseQr" class="btn ghost">Закрыть</button>
-  </div>
- </div>
-</div>
-
+</main>
+<div id="modalHost"></div>
 <div id="toast"></div>
-
 <script>
-(function(){
-"use strict";
-// ================== данные ==================
-var LS_E="tabel_employees",LS_L="tabel_log";
-var employees=[],log=[];
-try{employees=JSON.parse(localStorage.getItem(LS_E))||[];}catch(e){employees=[];}
-try{log=JSON.parse(localStorage.getItem(LS_L))||[];}catch(e){log=[];}
-function save(){try{localStorage.setItem(LS_E,JSON.stringify(employees));localStorage.setItem(LS_L,JSON.stringify(log));}catch(e){toast("Не удалось сохранить: хранилище браузера заполнено");}}
-function $(id){return document.getElementById(id);}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function pad(n){return (n<10?"0":"")+n;}
-function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
-function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());}
-var toastTimer=null;
-function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},3400);}
-function byId(id){for(var i=0;i<employees.length;i++)if(employees[i].id===id)return employees[i];return null;}
-function toMin(hm){var p=String(hm).split(":");return (+p[0])*60+(+p[1]);}
-function hoursOf(r){if(!r.in||!r.out)return null;var m=(toMin(r.out)-toMin(r.in)+1440)%1440;return m/60;}
-function fmtHours(h){if(h==null)return "—";var m=Math.round(h*60);return Math.floor(m/60)+" ч "+pad(m%60)+" мин";}
+'use strict';
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var LS='tabel_v2';
+var S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){S=null}
+if(!S||!S.employees)S={employees:[],records:[]};
+S.employees=S.employees||[];S.records=S.records||[];
+S.settings=Object.assign({start:'09:00',end:'18:00',lunchStart:'13:00',lunchEnd:'14:00',grace:10,minStay:60},S.settings||{});
+function save(){localStorage.setItem(LS,JSON.stringify(S))}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function pad(n){return String(n).padStart(2,'0')}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function nowHM(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function toMin(t){var p=t.split(':');return (+p[0])*60+(+p[1])}
+function hm(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
+function dRu(d){if(!d)return '';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(m){var t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(function(){t.style.opacity=0},3500)}
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 
-// ================== вкладки ==================
-document.querySelectorAll(".tab").forEach(function(b){
- b.addEventListener("click",function(){
-  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("active",x===b);});
-  document.querySelectorAll("section").forEach(function(s){s.classList.toggle("active",s.id==="tab-"+b.dataset.tab);});
-  if(b.dataset.tab==="journal"){fillEmpFilter();renderJournal();}
-  if(b.dataset.tab==="staff")renderStaff();
-  if(b.dataset.tab==="scan")renderToday();
- });
-});
-
-// ================== отметка ==================
-function genCode(){
- var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="EMP-";
- for(var i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];
- for(var j=0;j<employees.length;j++)if(employees[j].code===c)return genCode();
- return c;
-}
-function markByCode(raw){
- var code=String(raw||"").trim().toUpperCase();
- if(!code){toast("Введите код сотрудника");return;}
- var emp=null;
- for(var i=0;i<employees.length;i++){
-  var ec=employees[i].code.toUpperCase();
-  if(ec===code||ec==="EMP-"+code||code==="EMP-"+ec){emp=employees[i];break;}
+/* ---- расчёт ---- */
+function compute(r){
+ var st=S.settings,res={late:0,over:0,hours:0};
+ if(r.kind&&r.kind!=='work')return res;
+ var inM=toMin(r.in),startM=toMin(st.start),grace=+st.grace||0;
+ if(inM>startM+grace)res.late=inM-startM-grace;
+ if(r.out){
+  var outM=toMin(r.out),ls=toMin(st.lunchStart),le=toMin(st.lunchEnd);
+  var wIn=Math.max(inM,startM),wOut=Math.min(outM,toMin(st.end));
+  if(wOut<wIn)wOut=wIn;
+  var ov=Math.max(0,Math.min(wOut,le)-Math.max(wIn,ls));
+  res.hours=Math.max(0,(wOut-wIn-ov))/60;
+  var endM=toMin(st.end);
+  if(outM>endM)res.over=outM-endM;
  }
- if(!emp){toast("Сотрудник с кодом «"+code+"» не найден. Добавьте его на вкладке «Сотрудники».");return;}
- var d=todayStr(),t=nowHM(),rec=null;
- for(var k=0;k<log.length;k++)if(log[k].empId===emp.id&&log[k].date===d){rec=log[k];break;}
- if(!rec){log.push({id:Date.now(),empId:emp.id,date:d,in:t,out:null});toast("✅ "+emp.name+": приход в "+t);}
- else if(!rec.out){rec.out=t;toast("👋 "+emp.name+": уход в "+t);}
- else{rec.out=t;toast("🔄 "+emp.name+": время ухода обновлено — "+t);}
- save();renderToday();
+ return res;
 }
-$("btnManual").addEventListener("click",function(){markByCode($("codeInput").value);$("codeInput").value="";});
-$("codeInput").addEventListener("keydown",function(e){if(e.key==="Enter"){markByCode($("codeInput").value);$("codeInput").value="";}});
-
-function renderToday(){
- var d=todayStr(),rows=[];
- for(var i=0;i<log.length;i++)if(log[i].date===d)rows.push(log[i]);
- rows.sort(function(a,b){return toMin(a.in)-toMin(b.in);});
- if(!rows.length){$("todayWrap").innerHTML='<p class="empty">Сегодня отметок пока нет.</p>';return;}
- var h='<table><tr><th>Сотрудник</th><th>Приход</th><th>Уход</th><th>Часов</th></tr>';
- for(var j=0;j<rows.length;j++){
-  var e=byId(rows[j].empId);
-  h+="<tr><td>"+esc(e?e.name:rows[j].code)+(e&&e.pos?' <span class="cd">'+esc(e.pos)+"</span>":"")+"</td><td>"+esc(rows[j].in)+"</td><td>"+(rows[j].out?esc(rows[j].out):'<span style="color:#16a34a">на месте</span>')+"</td><td>"+fmtHours(hoursOf(rows[j]))+"</td></tr>";
- }
- $("todayWrap").innerHTML=h+"</table>";
+function statusOf(r){
+ if(r.kind==='leave')return ['Отпуск','lv'];
+ if(r.kind==='sick')return ['Больничный','lv'];
+ var c=compute(r),p=[];
+ if(c.late>0)p.push('Опоздание '+c.late+' мин');
+ if(c.over>0)p.push('Переработка '+c.over+' мин');
+ if(r.edited)p.push('исправлено');
+ if(!p.length)return ['Вовремя','ok'];
+ if(p.length===1&&p[0]==='исправлено')return ['исправлено','edit'];
+ return [p.join(', '),c.late>0?'late':'over'];
 }
 
-// ================== камера ==================
-var stream=null,rafId=0,detector=null,jsQRlib=null,lastScan="",lastScanTime=0;
-function setStatus(s){$("scanStatus").textContent=s;}
-function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+/* ---- вкладки ---- */
+$$('nav button').forEach(function(b){b.onclick=function(){$$('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$$('main section').forEach(function(s){s.hidden=true});$('#t-'+b.dataset.t).hidden=false;}});
+
+/* ---- сканер ---- */
+var stream=null,scanning=false,detector=null,jsqr=null;
+var vid=$('#v'),cvs=$('#cv'),ctx=cvs.getContext('2d',{willReadFrequently:true});
+function loadJsqr(){return new Promise(function(res){if(window.jsQR)return res();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=function(){jsqr=window.jsQR;res()};s.onerror=function(){toast('Не удалось загрузить распознаватель — введите код вручную');res()};document.head.appendChild(s)})}
 async function startCam(){
- if(stream){stopCam();return;}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus("Камера недоступна. Откройте приложение по адресу https (например, GitHub Pages) — или вводите код вручную.");return;}
- try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-  var v=$("video");v.srcObject=stream;v.classList.add("on");await v.play();
-  $("btnCam").textContent="⏹ Остановить камеру";
-  if("BarcodeDetector" in window){
-   detector=new window.BarcodeDetector({formats:["qr_code"]});
-   setStatus("Камера включена — наведите на QR-код сотрудника");
-   loopDetector();
-  }else{
-   setStatus("Загружаю модуль распознавания…");
-   await loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js");
-   jsQRlib=window.jsQR;
-   setStatus("Камера включена — наведите на QR-код сотрудника");
-   loopJsQR();
-  }
- }catch(e){
-  stream=null;v=null;
-  setStatus("Не удалось включить камеру: "+(e&&e.message?e.message:"ошибка доступа")+". Проверьте разрешение на камеру в настройках браузера или вводите код вручную.");
+ if(stream)return;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){toast('Камера недоступна: '+(e.message||e.name||e));return}
+ vid.srcObject=stream;await vid.play();scanning=true;
+ $('#camBtn').innerHTML='&#9209; Выключить камеру';$('#camState').textContent='Наведите камеру на QR-код сотрудника';
+ if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}}
+ if(!detector)await loadJsqr();
+ loop();
+}
+function stopCam(){scanning=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}vid.srcObject=null;$('#camBtn').innerHTML='&#128247; Включить камеру';$('#camState').textContent='Камера выключена'}
+async function loop(){
+ while(scanning){
+  try{
+   var code=null;
+   if(detector){var c=await detector.detect(vid);if(c.length)code=c[0].rawValue}
+   else if(jsqr&&vid.videoWidth){cvs.width=vid.videoWidth;cvs.height=vid.videoHeight;ctx.drawImage(vid,0,0);var d=ctx.getImageData(0,0,cvs.width,cvs.height);var rr=jsqr(d.data,cvs.width,cvs.height);if(rr)code=rr.data}
+   if(code){mark(String(code).trim());await new Promise(function(r){setTimeout(r,1500)})}
+  }catch(e){}
+  await new Promise(function(r){setTimeout(r,200)});
  }
 }
-function stopCam(){
- if(rafId)cancelAnimationFrame(rafId);rafId=0;
- if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
- $("video").classList.remove("on");
- $("btnCam").textContent="📷 Включить камеру";
- setStatus("Камера выключена");
-}
-function loopDetector(){
- var tick=function(){
-  if(!stream)return;
-  detector.detect($("video")).then(function(codes){
-   if(codes&&codes.length)handleScan(codes[0].rawValue);
-  }).catch(function(){});
-  rafId=requestAnimationFrame(tick);
- };tick();
-}
-function loopJsQR(){
- var c=document.createElement("canvas"),cx=c.getContext("2d",{willReadFrequently:true});
- var tick=function(){
-  if(!stream)return;
-  var v=$("video");
-  if(v.videoWidth){
-   c.width=v.videoWidth;c.height=v.videoHeight;cx.drawImage(v,0,0);
-   try{
-    var img=cx.getImageData(0,0,c.width,c.height);
-    var res=jsQRlib(img.data,img.width,img.height,{inversionAttempts:"dontInvert"});
-    if(res&&res.data)handleScan(res.data);
-   }catch(e){}
-  }
-  rafId=requestAnimationFrame(tick);
- };tick();
-}
-function handleScan(code){
- var t=Date.now();
- if(code===lastScan&&t-lastScanTime<4000)return;
- lastScan=code;lastScanTime=t;
- markByCode(code);
-}
-$("btnCam").addEventListener("click",startCam);
+$('#camBtn').onclick=function(){if(stream)stopCam();else startCam()};
 
-// ================== сотрудники ==================
-function renderStaff(){
- var box=$("staffList");
- if(!employees.length){box.innerHTML='<p class="empty">Пока никого нет — добавьте первого сотрудника выше.</p>';return;}
- var h="";
- for(var i=0;i<employees.length;i++){
-  var e=employees[i];
-  h+='<div class="staff-item"><div class="info"><div class="nm">'+esc(e.name)+'</div><div class="cd">'+esc(e.pos?e.pos+" · ":"")+esc(e.code)+'</div></div><button class="btn" data-qr="'+e.id+'">QR</button><button class="btn danger" data-del="'+e.id+'" title="Удалить">✕</button></div>';
+/* ---- отметка ---- */
+function mark(code){
+ var emp=S.employees.find(function(e){return e.code===code});
+ if(!emp){toast('Код не найден. Проверьте сотрудника на вкладке «Сотрудники»');return}
+ var d=today();
+ var lv=S.records.find(function(r){return r.empId===emp.id&&r.date===d&&(r.kind==='leave'||r.kind==='sick')});
+ if(lv){toast(emp.name+' сегодня отмечен как '+(lv.kind==='leave'?'в отпуске':'на больничном')+' — отметка не записана');return}
+ var r=S.records.find(function(x){return x.empId===emp.id&&x.date===d&&x.kind==='work'});
+ var n=nowHM(),nM=toMin(n);
+ if(!r){S.records.push({id:uid(),empId:emp.id,date:d,in:n,out:null,edited:false,kind:'work'});save();toast('✓ Приход: '+emp.name+', '+n)}
+ else if(!r.out){
+  if(nM-toMin(r.in)>= +S.settings.minStay){r.out=n;save();toast('✓ Уход: '+emp.name+', '+n)}
+  else toast(emp.name+': прошло всего '+(nM-toMin(r.in))+' мин после прихода — уход не записан (минимум '+S.settings.minStay+' мин)');
  }
- box.innerHTML=h;
+ else if(nM>toMin(r.out)){r.out=n;save();toast('✓ Уход обновлён: '+emp.name+' — '+n)}
+ else toast(emp.name+': уход уже отмечен в '+r.out);
+ renderToday();
 }
-$("btnAdd").addEventListener("click",function(){
- var n=$("empName").value.trim();
- if(!n){toast("Укажите имя сотрудника");return;}
- employees.push({id:Date.now(),name:n,pos:$("empPos").value.trim(),code:genCode()});
- save();$("empName").value="";$("empPos").value="";
- renderStaff();toast("Сотрудник добавлен. Код создан автоматически.");
-});
-$("staffList").addEventListener("click",function(ev){
- var b=ev.target.closest("button");if(!b)return;
- if(b.dataset.qr){var e=byId(+b.dataset.qr);if(e)showQr(e);}
- if(b.dataset.del){
-  var id=+b.dataset.del,emp=byId(id);
-  if(emp&&confirm("Удалить сотрудника "+emp.name+"? Отметки в журнале сохранятся.")){
-   employees=employees.filter(function(x){return x.id!==id;});save();renderStaff();fillEmpFilter();
-  }
- }
-});
-async function showQr(emp){
- $("qrTitle").textContent=emp.name+(emp.pos?" — "+emp.pos:"");
- $("qrBox").innerHTML="";$("qrCodeText").textContent=emp.code;$("qrNote").textContent="";
- $("qrModal").classList.remove("hidden");
- if(!window.QRCode){
-  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");}catch(e){}
- }
- if(window.QRCode){
-  new QRCode($("qrBox"),{text:emp.code,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
- }else{
-  $("qrNote").textContent="Нет интернета — картинка QR появится при подключении. Код можно вводить вручную уже сейчас.";
- }
-}
-$("btnCloseQr").addEventListener("click",function(){$("qrModal").classList.add("hidden");});
-$("qrModal").addEventListener("click",function(e){if(e.target===this)this.classList.add("hidden");});
-$("btnPrint").addEventListener("click",function(){window.print();});
+$('#mBtn').onclick=function(){var c=$('#mCode').value.trim();if(!c)return;mark(c.toUpperCase());$('#mCode').value=''};
+$('#mCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('#mBtn').click()});
 
-// ================== журнал ==================
-function fillEmpFilter(){
- var cur=$("empFilter").value||"all";
- var h='<option value="all">Все сотрудники</option>';
- for(var i=0;i<employees.length;i++)h+='<option value="'+employees[i].id+'">'+esc(employees[i].name)+'</option>';
- $("empFilter").innerHTML=h;$("empFilter").value=cur;
+/* ---- сотрудники ---- */
+function newCode(){var c;do{c='EMP-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(S.employees.some(function(e){return e.code===c}));return c}
+function modal(html){var m=document.createElement('div');m.className='modal';m.innerHTML='<div class="box">'+html+'</div>';$('#modalHost').appendChild(m);return m}
+function renderEmps(){
+ if(!S.employees.length){$('#empBody').innerHTML='<p class="hint">Пока никого нет. Нажмите «+ Добавить».</p>';return}
+ $('#empBody').innerHTML='<table><tr><th>Имя</th><th>Должность</th><th>Код</th><th></th></tr>'+S.employees.map(function(e){return '<tr><td>'+esc(e.name)+'</td><td>'+esc(e.position||'—')+'</td><td><code>'+e.code+'</code></td><td><button class="b2" data-qr="'+e.id+'">QR</button> <button class="b2" data-ed="'+e.id+'">✏</button> <button class="red" data-del="'+e.id+'">🗑</button></td></tr>'}).join('')+'</table>';
+ $$('#empBody [data-qr]').forEach(function(b){b.onclick=function(){qrModal(S.employees.find(function(x){return x.id===b.dataset.qr}))}});
+ $$('#empBody [data-ed]').forEach(function(b){b.onclick=function(){empModal(S.employees.find(function(x){return x.id===b.dataset.ed}))}});
+ $$('#empBody [data-del]').forEach(function(b){b.onclick=function(){var e=S.employees.find(function(x){return x.id===b.dataset.del});if(confirm('Удалить сотрудника '+e.name+' и все его отметки?')){S.employees=S.employees.filter(function(x){return x.id!==e.id});S.records=S.records.filter(function(r){return r.empId!==e.id});save();renderEmps();renderToday();renderLog()}}});
 }
-function currentFiltered(){
- var from=$("fromDate").value,to=$("toDate").value,empF=$("empFilter").value||"all";
- var rows=log.filter(function(r){
-  if(from&&r.date<from)return false;
-  if(to&&r.date>to)return false;
-  if(empF!=="all"&&String(r.empId)!==empF)return false;
-  return true;
+function empModal(e){
+ var m=modal('<h2>'+(e?'Изменить сотрудника':'Новый сотрудник')+'</h2><p class="hint">Имя</p><input id="emName" style="width:100%"><p class="hint">Должность</p><input id="emPos" style="width:100%"><div class="row" style="margin-top:14px"><button class="b" id="emOk">Сохранить</button><button class="b2" id="emNo">Отмена</button></div>');
+ m.querySelector('#emName').value=e?e.name:'';m.querySelector('#emPos').value=e?(e.position||''):'';
+ m.querySelector('#emOk').onclick=function(){
+  var n=m.querySelector('#emName').value.trim();
+  if(!n){toast('Введите имя');return}
+  if(e){e.name=n;e.position=m.querySelector('#emPos').value.trim()}
+  else S.employees.push({id:uid(),name:n,position:m.querySelector('#emPos').value.trim(),code:newCode()});
+  save();m.remove();renderEmps();fillEmpSel();renderLog();renderToday();
+ };
+ m.querySelector('#emNo').onclick=function(){m.remove()};
+ m.querySelector('#emName').focus();
+}
+function qrModal(e){
+ var m=modal('<h2>'+esc(e.name)+'</h2><div class="printzone"><p style="font-size:20px;font-weight:600">'+esc(e.name)+'</p><p style="color:#64748b;margin:2px 0">'+esc(e.position||'')+'</p><img id="qrImg" width="220" height="220" alt="QR"><p style="margin:10px 0 2px"><code style="font-size:16px">'+e.code+'</code></p><p style="font-size:12px;color:#64748b">Личный код сотрудника</p></div><div class="row" style="margin-top:14px"><button class="b" id="qrPrint">&#128424; Печать / сохранить PDF</button><button class="b2" id="qrNo">Закрыть</button></div>');
+ m.querySelector('#qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data='+encodeURIComponent(e.code);
+ m.querySelector('#qrPrint').onclick=function(){window.print()};
+ m.querySelector('#qrNo').onclick=function(){m.remove()};
+}
+$('#addE').onclick=function(){empModal()};
+
+/* ---- журнал ---- */
+var curFrom='',curTo='',curEmp='';
+function fillEmpSel(){var s=$('#fEmp'),cur=s.value;s.innerHTML='<option value="">—Все сотрудники</option>'+S.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>'}).join('');s.value=cur}
+function recModal(r){
+ var e=S.employees.find(function(x){return x.id===r.empId})||{name:'?'};
+ var m=modal('<h2>Правка отметки</h2><p class="hint">'+esc(e.name)+', '+dRu(r.date)+'</p><div class="row"><label>Приход <input type="time" id="ri" value="'+(r.in||'')+'"></label><label>Уход <input type="time" id="ro" value="'+(r.out||'')+'"></label></div><div class="row" style="margin-top:14px"><button class="b" id="rok">Сохранить</button><button class="b2" id="rno">Отмена</button></div>');
+ m.querySelector('#rok').onclick=function(){
+  var i=m.querySelector('#ri').value,o=m.querySelector('#ro').value;
+  if(!i){toast('Укажите время прихода');return}
+  r.in=i;r.out=o||null;r.edited=true;save();m.remove();renderLog();renderToday();toast('Отметка исправлена');
+ };
+ m.querySelector('#rno').onclick=function(){m.remove()};
+}
+function renderLog(){
+ fillEmpSel();
+ var from=curFrom||$('#fFrom').value,to=curTo||$('#fTo').value,emp=curEmp||$('#fEmp').value;
+ curFrom=from;curTo=to;curEmp=emp;
+ var byId={};S.employees.forEach(function(e){byId[e.id]=e});
+ var rows=S.records.filter(function(r){return r.date>=from&&r.date<=to&&(!emp||r.empId===emp)});
+ rows.sort(function(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;return (a.in||'')<(b.in||'')?-1:1});
+ var h='<table><tr><th>Дата</th><th>Сотрудник</th><th>Приход</th><th>Уход</th><th>Часов</th><th>Статус</th><th></th></tr>';
+ if(!rows.length)h+='<tr><td colspan="7" class="hint">Записей нет</td></tr>';
+ rows.forEach(function(r){var e=byId[r.empId]||{name:'?'};
+  if(r.kind==='leave'||r.kind==='sick'){h+='<tr><td>'+dRu(r.date)+'</td><td>'+esc(e.name)+'</td><td colspan="3"><span class="tag lv">'+(r.kind==='leave'?'Отпуск':'Больничный')+'</span></td><td></td><td><button class="red" data-del="'+r.id+'">🗑</button></td></tr>';return}
+  var c=compute(r),sc=statusOf(r);
+  h+='<tr><td>'+dRu(r.date)+'</td><td>'+esc(e.name)+'</td><td>'+(r.in||'—')+'</td><td>'+(r.out||'—')+'</td><td>'+(r.out?c.hours.toFixed(2):'—')+'</td><td><span class="tag '+sc[1]+'">'+sc[0]+'</span></td><td><button class="b2" data-ed="'+r.id+'">✏</button> <button class="red" data-del="'+r.id+'">🗑</button></td></tr>'});
+ h+='</table>';$('#logBody').innerHTML=h;
+ $$('#logBody [data-ed]').forEach(function(b){b.onclick=function(){recModal(S.records.find(function(x){return x.id===b.dataset.ed}))}});
+ $$('#logBody [data-del]').forEach(function(b){b.onclick=function(){if(confirm('Удалить запись?')){S.records=S.records.filter(function(x){return x.id!==b.dataset.del});save();renderLog();renderToday()}}});
+ var su=summarize(from,to);
+ var sh='<table><tr><th>Сотрудник</th><th>Раб. дней</th><th>Отработано</th><th>Часов</th><th>Опозд., мин</th><th>Перераб., мин</th><th>Отп./Бол.</th><th>Пропущено</th></tr>';
+ su.res.forEach(function(x){sh+='<tr><td>'+esc(x.e.name)+'</td><td>'+su.days+'</td><td>'+x.present+'</td><td>'+x.hours+'</td><td>'+x.late+'</td><td>'+x.over+'</td><td>'+x.lv+'</td><td>'+x.missed+'</td></tr>'});
+ sh+='</table>';$('#sumBody').innerHTML=sh;$('#sumCard').hidden=false;
+}
+$('#showBtn').onclick=function(){curFrom=$('#fFrom').value;curTo=$('#fTo').value;curEmp=$('#fEmp').value;renderLog()};
+$('#addLv').onclick=function(){
+ if(!S.employees.length){toast('Сначала добавьте сотрудников');return}
+ var m=modal('<h2>Отпуск / Больничный</h2><div class="row"><label>Сотрудник <select id="lvE">'+S.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>'}).join('')+'</select></label><label>Дата <input type="date" id="lvD" value="'+today()+'"></label><label>Тип <select id="lvT"><option value="leave">Отпуск</option><option value="sick">Больничный</option></select></label></div><div class="row" style="margin-top:14px"><button class="b" id="lvOk">Сохранить</button><button class="b2" id="lvNo">Отмена</button></div>');
+ m.querySelector('#lvOk').onclick=function(){
+  var id=m.querySelector('#lvE').value,dt=m.querySelector('#lvD').value,k=m.querySelector('#lvT').value;
+  if(!dt){toast('Выберите дату');return}
+  var ex=S.records.find(function(r){return r.empId===id&&r.date===dt});
+  if(ex){if(!confirm('У сотрудника уже есть запись за этот день. Заменить её?'))return;S.records=S.records.filter(function(r){return r!==ex})}
+  S.records.push({id:uid(),empId:id,date:dt,kind:k,edited:false});save();m.remove();renderLog();renderToday();toast('Записано: '+(k==='leave'?'отпуск':'больничный'));
+ };
+ m.querySelector('#lvNo').onclick=function(){m.remove()};
+};
+
+/* ---- сводка ---- */
+function summarize(from,to){
+ var st=S.settings,days=[],d=new Date(from+'T00:00:00'),end=new Date(to+'T00:00:00');
+ while(d<=end){var w=d.getDay();if(w>=1&&w<=5)days.push(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()));d.setDate(d.getDate()+1)}
+ var res=S.employees.map(function(e){
+  var rs=S.records.filter(function(r){return r.empId===e.id&&r.date>=from&&r.date<=to});
+  var lv=rs.filter(function(r){return r.kind==='leave'||r.kind==='sick'}).length;
+  var wr=rs.filter(function(r){return !r.kind||r.kind==='work'});
+  var hours=0,late=0,over=0;
+  wr.forEach(function(r){var c=compute(r);hours+=c.hours;late+=c.late;over+=c.over});
+  var present=wr.filter(function(r){return r.in}).length;
+  return {e:e,hours:Math.round(hours*100)/100,late:late,over:over,present:present,lv:lv,missed:Math.max(0,days.length-present-lv)};
  });
- rows.sort(function(a,b){if(a.date!==b.date)return a.date<b.date?1:-1;return toMin(b.in)-toMin(a.in);});
+ return {res:res,days:days.length};
+}
+
+/* ---- Excel/CSV ---- */
+var CRC=(function(){var t=new Uint32Array(256),n,c,k,i;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return function(d){var cc=~0;for(i=0;i<d.length;i++)cc=t[(cc^d[i])&255]^(cc>>>8);return ~cc>>>0}})();
+function u16(n){return[n&255,(n>>8)&255]}
+function u32(n){return[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255]}
+function zip(files){
+ var chunks=[],cd=[],off=0,i;
+ for(i=0;i<files.length;i++){
+  var f=files[i],nb=new Uint8Array(f.name.length),j;
+  for(j=0;j<f.name.length;j++)nb[j]=f.name.charCodeAt(j);
+  var crc=CRC(f.data),sz=f.data.length;
+  var lh=new Uint8Array(30+nb.length);
+  lh.set([0x50,0x4b,3,4],0);lh.set(u16(20),4);lh.set(u16(0),6);lh.set(u16(0),8);lh.set(u16(0),10);lh.set(u16(0),12);
+  lh.set(u32(crc),14);lh.set(u32(sz),18);lh.set(u32(sz),22);lh.set(u16(nb.length),26);lh.set(u16(0),28);lh.set(nb,30);
+  chunks.push(lh,f.data);
+  var ch=new Uint8Array(46+nb.length);
+  ch.set([0x50,0x4b,1,2],0);ch.set(u16(20),4);ch.set(u16(20),6);ch.set(u16(0),8);ch.set(u16(0),10);ch.set(u16(0),12);ch.set(u16(0),14);
+  ch.set(u32(crc),16);ch.set(u32(sz),20);ch.set(u32(sz),24);ch.set(u16(nb.length),28);ch.set(u16(0),30);ch.set(u16(0),32);ch.set(u16(0),34);ch.set(u16(0),36);ch.set(u32(0),38);ch.set(u32(off),42);ch.set(nb,46);
+  cd.push(ch);off+=lh.length+sz;
+ }
+ var cdSize=0;cd.forEach(function(c){cdSize+=c.length});
+ var eo=new Uint8Array(22);
+ eo.set([0x50,0x4b,5,6],0);eo.set(u16(0),4);eo.set(u16(0),6);eo.set(u16(files.length),8);eo.set(u16(files.length),10);eo.set(u32(cdSize),12);eo.set(u32(off),16);eo.set(u16(0),20);
+ var all=chunks.concat(cd,[eo]),total=0;
+ all.forEach(function(c){total+=c.length});
+ var buf=new Uint8Array(total),p=0;
+ all.forEach(function(c){buf.set(c,p);p+=c.length});
+ return buf;
+}
+function enc(s){return new TextEncoder().encode(s)}
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function colName(i){var s='';i++;while(i){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function rowsXml(rows){
+ var x='';
+ rows.forEach(function(row,ri){
+  x+='<row r="'+(ri+1)+'">';
+  row.forEach(function(c,ci){
+   if(c===null||c===undefined||c==='')return;
+   var ref=colName(ci)+(ri+1);
+   if(typeof c==='number'&&isFinite(c))x+='<c r="'+ref+'"><v>'+c+'</v></c>';
+   else x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(c)+'</t></is></c>';
+  });
+  x+='</row>';
+ });
+ return x;
+}
+function sheetXml(rows){return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rowsXml(rows)+'</sheetData></worksheet>'}
+function buildXlsx(sheets){
+ var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
+ sheets.forEach(function(s,i){ct+='<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'});
+ ct+='</Types>';
+ var wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>';
+ sheets.forEach(function(s,i){wb+='<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'});
+ wb+='</sheets></workbook>';
+ var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+ sheets.forEach(function(s,i){rels+='<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'});
+ rels+='</Relationships>';
+ var files=[
+  {name:'[Content_Types].xml',data:enc(ct)},
+  {name:'_rels/.rels',data:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+  {name:'xl/workbook.xml',data:enc(wb)},
+  {name:'xl/_rels/workbook.xml.rels',data:enc(rels)}
+ ];
+ sheets.forEach(function(s,i){files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:enc(sheetXml(s.rows))})});
+ return new Blob([zip(files)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function collectLog(){
+ var byId={};S.employees.forEach(function(e){byId[e.id]=e});
+ var rows=[['Дата','Сотрудник','Должность','Код','Приход','Уход','Часов','Опоздание, мин','Переработка, мин','Статус']];
+ S.records.filter(function(r){return r.date>=curFrom&&r.date<=curTo&&(!curEmp||r.empId===curEmp)})
+ .sort(function(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;return (a.in||'')<(b.in||'')?-1:1})
+ .forEach(function(r){
+  var e=byId[r.empId]||{name:'?',position:'',code:''};
+  if(r.kind==='leave'||r.kind==='sick'){rows.push([dRu(r.date),e.name,e.position||'',e.code,'','','','','',r.kind==='leave'?'Отпуск':'Больничный']);return}
+  var c=compute(r),st=statusOf(r);
+  rows.push([dRu(r.date),e.name,e.position||'',e.code,r.in||'',r.out||'',r.out?+c.hours.toFixed(2):'',c.late,c.over,st[0]]);
+ });
  return rows;
 }
-function renderJournal(){
- var rows=currentFiltered(),wrap=$("journalWrap");
- if(!rows.length){wrap.innerHTML='<p class="empty">За выбранный период отметок нет.</p>';return;}
- var h='<table><tr><th>Дата</th><th>Сотрудник</th><th>Приход</th><th>Уход</th><th>Часов</th></tr>';
- for(var i=0;i<rows.length;i++){
-  var e=byId(rows[i].empId);
-  h+="<tr><td>"+esc(rows[i].date)+"</td><td>"+esc(e?e.name:rows[i].code)+' <span class="cd">'+esc(e?e.code:rows[i].code)+"</span></td><td>"+esc(rows[i].in)+"</td><td>"+(rows[i].out?esc(rows[i].out):"—")+"</td><td>"+fmtHours(hoursOf(rows[i]))+"</td></tr>";
- }
- wrap.innerHTML=h+"</table>";
+function collectSum(){
+ var su=summarize(curFrom,curTo);
+ var rows=[['Сотрудник','Должность','Рабочих дней в периоде','Отработано дней','Часов','Опозданий, мин','Переработок, мин','Отпуск/Больничный, дней','Пропущено дней']];
+ su.res.forEach(function(x){rows.push([x.e.name,x.e.position||'',su.days,x.present,x.hours,x.late,x.over,x.lv,x.missed])});
+ return rows;
 }
-$("btnShow").addEventListener("click",renderJournal);
+$('#expX').onclick=function(){dl(buildXlsx([{name:'Журнал',rows:collectLog()}]),'tabel-'+curFrom+'_'+curTo+'.xlsx')};
+$('#expS').onclick=function(){dl(buildXlsx([{name:'Сводка',rows:collectSum()}]),'svodka-'+curFrom+'_'+curTo+'.xlsx')};
+$('#expC').onclick=function(){var t='\ufeff'+collectLog().map(function(r){return r.join(';')}).join('\n');dl(new Blob([t],{type:'text/csv;charset=utf-8'}),'tabel-'+curFrom+'_'+curTo+'.csv')};
 
-// ================== экспорт ==================
-function download(blob,name){
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
- document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},600);
-}
-function exportRows(){
- return currentFiltered().map(function(r){
-  var e=byId(r.empId),h=hoursOf(r);
-  return [r.date,e?e.name:r.code,e?(e.pos||""):"",e?e.code:r.code,r.in,r.out||"",h==null?"":Math.round(h*100)/100];
+/* ---- настройки ---- */
+function fillSet(){var s=S.settings;$('#sStart').value=s.start;$('#sEnd').value=s.end;$('#sL1').value=s.lunchStart;$('#sL2').value=s.lunchEnd;$('#sGrace').value=s.grace;$('#sMin').value=s.minStay}
+$('#saveSet').onclick=function(){
+ S.settings={start:$('#sStart').value||'09:00',end:$('#sEnd').value||'18:00',lunchStart:$('#sL1').value||'13:00',lunchEnd:$('#sL2').value||'14:00',grace:+$('#sGrace').value||0,minStay:+$('#sMin').value||0};
+ save();toast('Настройки сохранены');renderToday();renderLog();
+};
+
+/* ---- копия ---- */
+$('#bkDown').onclick=function(){dl(new Blob([JSON.stringify(S)],{type:'application/json'}),'tabel-backup-'+today()+'.json');toast('Копия сохранена. Отправьте файл себе на почту!')};
+$('#bkUp').onclick=function(){$('#bkFile').click()};
+$('#bkFile').onchange=function(e){
+ var f=e.target.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(){try{
+  var d=JSON.parse(rd.result);
+  if(!d.employees||!d.records)throw new Error('x');
+  S=d;S.settings=Object.assign({start:'09:00',end:'18:00',lunchStart:'13:00',lunchEnd:'14:00',grace:10,minStay:60},S.settings||{});
+  save();renderAll();toast('Копия восстановлена');
+ }catch(x){toast('Файл не похож на копию Табеля')}};
+ rd.readAsText(f);e.target.value='';
+};
+
+/* ---- установка и сервис-воркер ---- */
+var deferred=null;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('#instBtn').hidden=false});
+$('#instBtn').onclick=async function(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('#instBtn').hidden=true}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+
+/* ---- сегодня ---- */
+function renderToday(){
+ var d=today(),rows=S.records.filter(function(r){return r.date===d});
+ var byId={};S.employees.forEach(function(e){byId[e.id]=e});
+ if(!rows.length){$('#today').innerHTML='<p class="hint">Пока никого нет</p>';return}
+ var h='<table><tr><th>Сотрудник</th><th>Приход</th><th>Уход</th><th>Статус</th></tr>';
+ rows.forEach(function(r){
+  var e=byId[r.empId]||{name:'?'};
+  if(r.kind==='leave'||r.kind==='sick'){var lv=statusOf(r);h+='<tr><td>'+esc(e.name)+'</td><td colspan="2"><span class="tag '+lv[1]+'">'+lv[0]+'</span></td><td></td></tr>';return}
+  var sc=statusOf(r);
+  h+='<tr><td>'+esc(e.name)+'</td><td>'+(r.in||'—')+'</td><td>'+(r.out||'—')+'</td><td><span class="tag '+sc[1]+'">'+sc[0]+'</span></td></tr>';
  });
+ h+='</table>';$('#today').innerHTML=h;
 }
-var HEAD=["Дата","Сотрудник","Должность","Код","Приход","Уход","Часов"];
-$("btnCsv").addEventListener("click",function(){
- var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';};
- var out="\ufeff"+HEAD.map(q).join(";")+"\n";
- exportRows().forEach(function(r){out+=r.map(q).join(";")+"\n";});
- download(new Blob([out],{type:"text/csv;charset=utf-8"}),"tabel_"+todayStr()+".csv");
-});
-
-// ---- минимальный XLSX-писатель (zip без сжатия) ----
-var CRC_T=null;
-function crcTable(){if(CRC_T)return CRC_T;CRC_T=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC_T[n]=c;}return CRC_T;}
-function crc32(u8){var t=crcTable(),c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=t[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
-function makeZip(files){
- var enc=new TextEncoder(),parts=[],central=[],offsets=[],size=0;
- var now=new Date();
- var dosTime=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
- var dosDate=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
- files.forEach(function(f){
-  var name=enc.encode(f.name),data=f.data,crc=crc32(data);
-  var lh=new Uint8Array(30+name.length),dv=new DataView(lh.buffer);
-  dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(8,0,true);
-  dv.setUint16(10,dosTime,true);dv.setUint16(12,dosDate,true);
-  dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
-  dv.setUint16(26,name.length,true);dv.setUint16(28,0,true);
-  lh.set(name,30);
-  parts.push(lh,data);offsets.push(size);size+=lh.length+data.length;
-  var ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
-  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
-  cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
-  cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);
-  cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
-  cv.setUint16(28,name.length,true);
-  cv.setUint32(42,offsets[offsets.length-1],true);
-  ch.set(name,46);
-  central.push(ch);size+=ch.length;
- });
- var cdSize=0;central.forEach(function(c){cdSize+=c.length;});
- var eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
- ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
- ev.setUint32(12,cdSize,true);ev.setUint32(16,size,true);
- return parts.concat(central,[eocd]);
-}
-function xmlEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function colName(n){var s="";while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;}
-function buildSheet(rows){
- var s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>';
- var w=[12,26,20,14,9,9,9];
- for(var i=0;i<w.length;i++)s+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w[i]+'" customWidth="1"/>';
- s+="</cols><sheetData>";
- rows.forEach(function(r,ri){
-  s+='<row r="'+(ri+1)+'">';
-  r.forEach(function(c,ci){
-   if(c===""||c==null)return;
-   var ref=colName(ci+1)+(ri+1);
-   if(typeof c==="number")s+='<c r="'+ref+'"><v>'+c+"</v></c>";
-   else s+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(c)+"</t></is></c>";
-  });
-  s+="</row>";
- });
- return s+"</sheetData></worksheet>";
-}
-$("btnXlsx").addEventListener("click",function(){
- var rows=[HEAD.slice()];
- exportRows().forEach(function(r){rows.push(r);});
- var sheet=buildSheet(rows);
- var enc=new TextEncoder();
- var CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
- var RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
- var WB='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Журнал" sheetId="1" r:id="rId1"/></sheets></workbook>';
- var WBR='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
- var ST='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="1"><fill><patternFill patternType="none"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
- var files=[
-  {name:"[Content_Types].xml",data:enc.encode(CT)},
-  {name:"_rels/.rels",data:enc.encode(RELS)},
-  {name:"xl/workbook.xml",data:enc.encode(WB)},
-  {name:"xl/_rels/workbook.xml.rels",data:enc.encode(WBR)},
-  {name:"xl/styles.xml",data:enc.encode(ST)},
-  {name:"xl/worksheets/sheet1.xml",data:enc.encode(sheet)}
- ];
- var blobParts=makeZip(files);
- var total=0;blobParts.forEach(function(p){total+=p.length;});
- var buf=new Uint8Array(total),off=0;
- blobParts.forEach(function(p){buf.set(p,off);off+=p.length;});
- download(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"tabel_"+todayStr()+".xlsx");
- toast("Файл Excel сохранён: таблица «Журнал»");
-});
-
-// ================== PWA ==================
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
- navigator.serviceWorker.register("sw.js").catch(function(){});
-}
-var deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",function(e){
- e.preventDefault();deferredPrompt=e;$("btnInstall").style.display="block";
-});
-$("btnInstall").addEventListener("click",function(){
- if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$("btnInstall").style.display="none";}
-});
-
-// ================== старт ==================
-(function init(){
- var d=new Date(),first=new Date(d.getFullYear(),d.getMonth(),1);
- $("fromDate").value=first.getFullYear()+"-"+pad(first.getMonth()+1)+"-"+pad(first.getDate());
- $("toDate").value=todayStr();
- fillEmpFilter();renderToday();renderStaff();
-})();
+function renderAll(){renderToday();renderEmps();fillSet();fillEmpSel();renderLog()}
+(function(){
+ var d=new Date(),f=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';
+ $('#fFrom').value=f;$('#fTo').value=today();curFrom=f;curTo=today();
+ renderAll();
 })();
 </script>
 </body>
